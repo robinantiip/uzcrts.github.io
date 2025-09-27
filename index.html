@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Виртуальная карта</title>
+<style>
+  body {
+    background-color: #0b1a3b;
+    font-family: Arial, sans-serif;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    margin: 0;
+  }
+
+  .online {
+    color: #39ff14;
+    font-size: 40px;
+    font-weight: bold;
+    text-shadow:
+      0 0 5px #39ff14,
+      0 0 10px #39ff14,
+      0 0 20px #39ff14,
+      0 0 40px #39ff14,
+      0 0 80px #39ff14;
+    margin-bottom: 30px;
+    animation: neonBlink 1.5s infinite alternate;
+  }
+
+  @keyframes neonBlink {
+    from {
+      text-shadow:
+        0 0 5px #39ff14,
+        0 0 10px #39ff14,
+        0 0 20px #39ff14,
+        0 0 40px #39ff14,
+        0 0 80px #39ff14;
+    }
+    to {
+      text-shadow:
+        0 0 10px #39ff14,
+        0 0 20px #39ff14,
+        0 0 30px #39ff14,
+        0 0 50px #39ff14,
+        0 0 100px #39ff14;
+    }
+  }
+
+  .account, .card, .expiry, .cvv, .pin {
+    margin: 10px 0;
+    font-size: 24px;
+    font-weight: bold;
+  }
+
+  .account { color: white; }
+  .card { color: #87cefa; }
+  .expiry { color: #ffff66; }
+  .cvv { color: #32cd32; }
+  .pin { color: #ffa500; }
+
+  .generate-btn {
+    margin-top: 20px;
+    padding: 10px 20px;
+    font-size: 18px;
+    background-color: #d3d3d3;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+
+  .generate-btn:hover {
+    background-color: #c0c0c0;
+  }
+</style>
+</head>
+<body>
+
+<div class="online">ONLINE</div>
+<div class="account" id="account">00000000000000000000</div>
+<div class="card" id="card">5614680000000000</div>
+<div class="expiry" id="expiry">12/30</div>
+<div class="cvv" id="cvv">000</div>
+<div class="pin" id="pin">0000</div>
+<button class="generate-btn" onclick="generateCard()">Генерация</button>
+
+<script>
+function getRandomNumber(length) {
+    let num = '';
+    for (let i = 0; i < length; i++) {
+        num += Math.floor(Math.random() * 10);
+    }
+    return num;
+}
+
+// Алгоритм Луна для вычисления последней цифры
+function getLuhnCheckDigit(number) {
+    let sum = 0;
+    let shouldDouble = true;
+    for (let i = number.length - 1; i >= 0; i--) {
+        let digit = parseInt(number[i]);
+        if (shouldDouble) {
+            digit *= 2;
+            if (digit > 9) digit -= 9;
+        }
+        sum += digit;
+        shouldDouble = !shouldDouble;
+    }
+    return (10 - (sum % 10)) % 10;
+}
+
+function formatCardNumber(number) {
+    return number.match(/.{1,4}/g).join(' ');
+}
+
+function generateCard() {
+    // Генерация 20-значного номера счёта
+    document.getElementById('account').innerText = getRandomNumber(20);
+
+    // Генерация 16-значной карты с фиксированными первыми 6 цифрами
+    let cardBase = '561468' + getRandomNumber(9);
+    let checkDigit = getLuhnCheckDigit(cardBase);
+    let fullCard = cardBase + checkDigit;
+    document.getElementById('card').innerText = formatCardNumber(fullCard);
+
+    // Генерация CVV и PIN
+    document.getElementById('cvv').innerText = getRandomNumber(3);
+    document.getElementById('pin').innerText = getRandomNumber(4);
+}
+</script>
+</body>
+</html>
